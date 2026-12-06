@@ -1,6 +1,6 @@
 {% extends "travel/base.html" %}
-{% load static travel_extras %}
-{% block title %}See Indore like a local{% endblock %}
+{% load static %}
+{% block title %}See India like a local{% endblock %}
 {% block body_class %}home-page{% endblock %}
 {% block content %}
 <section class="hero" aria-labelledby="hero-title">
@@ -10,23 +10,27 @@
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="wrap hero-inner">
         <div class="hero-copy">
-            <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Indore, Madhya Pradesh</p>
-            <h1 id="hero-title">See Indore<br><em>like a local.</em></h1>
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Travel across India</p>
+            <h1 id="hero-title">See India<br><em>like a local.</em></h1>
             <p>Discover local stays, rides and experiences. Build a trip around what you love and what you want to spend.</p>
             <div class="hero-actions">
                 <a class="btn" href="{% url 'plan' %}">Plan my trip <span class="arrow-up" aria-hidden="true">→</span></a>
                 <a class="subtle-link" href="#experiences">Explore experiences <span aria-hidden="true">↓</span></a>
             </div>
         </div>
-        <div class="hero-location"><span>Rajwada-inspired illustration</span><span class="compass" aria-hidden="true">✦</span></div>
+        <div class="hero-location"><span>Inspired by Rajwada, Indore</span><span class="compass" aria-hidden="true">✦</span></div>
     </div>
 </section>
 
-{% if dest %}
+{% if destinations %}
 <div class="wrap shortcut">
     <form class="mini-planner" method="get" action="{% url 'plan' %}" aria-label="Quick trip search">
-        <input type="hidden" name="destination" value="{{ dest.pk }}">
-        <div class="quick-destination"><span class="quick-pin" aria-hidden="true">⌖</span><div><span>Destination</span><strong>{{ dest.name }}</strong></div></div>
+        <label class="quick-destination">Destination
+            <select name="destination" required>
+                <option value="">Choose a destination</option>
+                {% for destination in destinations %}<option value="{{ destination.pk }}">{{ destination.name }} · {{ destination.region }}</option>{% endfor %}
+            </select>
+        </label>
         <label>Arrival<input type="date" name="arrival_date" required></label>
         <label>Departure<input type="date" name="departure_date" required></label>
         <label>Travellers<input type="number" name="travellers" min="1" max="30" value="2" required></label>
@@ -44,11 +48,11 @@
     <div class="grid3 theme-grid">
         <a class="theme t-food reveal" href="{% url 'explore' %}?theme=food">
             <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
-            <span class="theme-copy"><strong>Food</strong><span>Street-food walks and Malwa kitchens</span></span>
+            <span class="theme-copy"><strong>Food</strong><span>Street food and regional kitchens</span></span>
         </a>
         <a class="theme t-heritage reveal" href="{% url 'explore' %}?theme=heritage">
             <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
-            <span class="theme-copy"><strong>Heritage</strong><span>Holkar history, palaces and old-city walks</span></span>
+            <span class="theme-copy"><strong>Heritage</strong><span>Historic quarters, forts and palaces</span></span>
         </a>
         <a class="theme t-nature reveal" href="{% url 'explore' %}?theme=nature">
             <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
@@ -59,13 +63,16 @@
 
 {% if featured %}
 <section class="wrap home-section featured">
-    <div class="section-heading"><h2>Featured experiences</h2></div>
+    <div class="section-heading">
+        <h2>Featured destinations</h2>
+        <a class="subtle-link" href="{% url 'explore' %}">Explore by destination <span class="arrow-up" aria-hidden="true">→</span></a>
+    </div>
     <div class="grid4">
-        {% for listing in featured %}
+        {% for destination in featured %}
         <article class="card feature-card reveal">
-            <span class="meta">{{ listing.area }} · {{ listing.duration_minutes }} min</span>
-            <h3>{{ listing.title }}</h3>
-            <p><strong>{{ listing.price|inr }}</strong> <span class="meta">{{ listing.get_price_unit_display }}</span></p>
+            <span class="meta">{{ destination.region }}</span>
+            <h3>{{ destination.name }}</h3>
+            <p><a class="subtle-link" href="{% url 'explore' %}?destination={{ destination.slug|urlencode }}">Explore <span class="sr">{{ destination.name }}</span><span class="arrow-up" aria-hidden="true">→</span></a></p>
         </article>
         {% endfor %}
     </div>

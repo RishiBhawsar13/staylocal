@@ -1,4 +1,4 @@
 {
-  "buildCommand": "python manage.py migrate --noinput && python manage.py seed_demo --if-empty",
+  "buildCommand": "python manage.py migrate --noinput && python manage.py seed_demo --if-empty && python manage.py seed_india",
   "regions": ["bom1"]
 }

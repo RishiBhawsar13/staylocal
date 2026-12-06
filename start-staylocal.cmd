@@ -11,6 +11,7 @@ set "STAYLOCAL_PYTHON=.venv\Scripts\python.exe"
 "%STAYLOCAL_PYTHON%" manage.py migrate || goto :failed
 if not defined DEMO_OPERATOR_PASSWORD set "DEMO_OPERATOR_PASSWORD=staylocal-demo-315"
 "%STAYLOCAL_PYTHON%" manage.py seed_demo --if-empty || goto :failed
+"%STAYLOCAL_PYTHON%" manage.py seed_india || goto :failed
 
 echo.
 echo Open http://127.0.0.1:8000/ in your browser once the server starts.

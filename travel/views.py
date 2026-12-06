@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,30 +14,41 @@ from .services.pricing import format_inr
 from .services.quotes import create_quote, quotes_for
 
 
-def _destination():
-    return Destination.objects.order_by("id").first()
+FEATURED_DESTINATIONS = ("jaipur", "goa-panaji", "indore", "kochi", "leh", "mumbai", "shimla", "varanasi")
+THEMES = ("food", "heritage", "nature", "shopping")
 
 
 def home(request):
-    dest = _destination()
-    featured = (ServiceListing.objects.filter(category=ACTIVITY, status="active")
-                .select_related("provider").prefetch_related("tags").order_by("price")[:4])
-    return render(request, "travel/home.html", {"dest": dest, "featured": featured, "themes": ["food", "heritage", "nature"]})
+    featured = Destination.objects.in_bulk(FEATURED_DESTINATIONS, field_name="slug")
+    return render(request, "travel/home.html", {
+        "destinations": Destination.objects.order_by("name"),
+        "featured": [featured[slug] for slug in FEATURED_DESTINATIONS if slug in featured],
+    })
 
 
 def explore(request):
-    dest = _destination()
+    destinations = Destination.objects.order_by("name")
+    slug = request.GET.get("destination")
+    dest = get_object_or_404(destinations, slug=slug) if slug else None
     theme = request.GET.get("theme", "")
-    qs = ServiceListing.objects.filter(category=ACTIVITY, status="active").select_related("provider").prefetch_related("tags")
+    qs = (ServiceListing.objects.filter(category=ACTIVITY, status="active", provider__is_active=True)
+          .select_related("provider__destination").prefetch_related("tags"))
+    if dest:
+        qs = qs.filter(provider__destination=dest)
     if theme:
         qs = qs.filter(tags__name=theme)
-    return render(request, "travel/explore.html", {"dest": dest, "listings": qs.distinct(), "theme": theme,
-                                                   "themes": ["food", "heritage", "nature", "shopping"]})
+    page = Paginator(qs.order_by("provider__destination__name", "title", "pk").distinct(), 18).get_page(
+        request.GET.get("page"),
+    )
+    return render(request, "travel/explore.html", {
+        "dest": dest, "destinations": destinations, "listings": page, "theme": theme, "themes": THEMES,
+    })
 
 
 def plan(request):
     if "arrival_date" not in request.GET:
-        return render(request, "travel/plan.html", {"form": TripForm(initial={"destination": _destination()})})
+        form = TripForm(initial={"destination": request.GET.get("destination")})
+        return render(request, "travel/plan.html", {"form": form})
     form = TripForm(request.GET)
     if request.GET.get("edit") == "1":
         return render(request, "travel/plan.html", {"form": form})

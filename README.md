@@ -1,6 +1,6 @@
 # StayLocal – personalised travel packages from local businesses (demo)
 
-Django + SQLite + scikit-learn. Fictional Indore providers, sample prices, demo availability.
+Django, SQLite and scikit-learn. The India-wide catalogue uses fictional providers, sample prices and demo availability.
 
 ## Site map
 Home → Explore (`/explore/`) → Plan a Trip (`/plan/`) → Results (same URL, query string keeps your values)
@@ -23,7 +23,7 @@ Rule of thumb: business rules live in `travel/services/` (no request objects), s
 
 For the quickest setup, extract the project and double-click `start-staylocal.cmd` in the same
 folder as `manage.py`. It creates the virtual environment, installs dependencies, migrates the
-database and loads the demo catalogue if Indore has no providers. When the terminal reports that
+database and loads the India-wide demo catalogue. When the terminal reports that
 the server has started, open [StayLocal](http://127.0.0.1:8000/).
 
 To run the setup commands yourself, follow these steps.
@@ -51,16 +51,17 @@ To run the setup commands yourself, follow these steps.
    Expect Django `6.1.4`. If a different Python version was used in an existing `.venv`, create the
    new environment in a freshly extracted project folder.
 
-4. Create the SQLite tables and load the fictional Indore catalogue.
+4. Create the SQLite tables and load the fictional travel catalogue.
 
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
    $env:DEMO_OPERATOR_PASSWORD = 'staylocal-demo-315'
-   .\.venv\Scripts\python.exe manage.py seed_demo
+   .\.venv\Scripts\python.exe manage.py seed_demo --if-empty
+   .\.venv\Scripts\python.exe manage.py seed_india
    ```
 
-   Expect 43 listings. Seed the catalogue in a fresh demo database. A repeat run replaces the
-   Indore providers, listings and availability, and leaves the existing operator password in place.
+   The first command seeds Indore only if its catalogue is empty. The second adds destinations
+   across India and extends their demo availability without replacing existing listings.
    To change a previously seeded password, run `manage.py changepassword operator` using the same virtual
    environment Python.
 
@@ -88,7 +89,8 @@ python3.15 --version
 python3.15 -m venv .venv
 .venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
 .venv/bin/python manage.py migrate
-DEMO_OPERATOR_PASSWORD='staylocal-demo-315' .venv/bin/python manage.py seed_demo
+DEMO_OPERATOR_PASSWORD='staylocal-demo-315' .venv/bin/python manage.py seed_demo --if-empty
+.venv/bin/python manage.py seed_india
 .venv/bin/python manage.py check
 .venv/bin/python manage.py test
 .venv/bin/python manage.py runserver
@@ -117,8 +119,8 @@ Set `DATABASE_URL`, `DJANGO_SECRET_KEY` and `DEMO_OPERATOR_PASSWORD` as sensitiv
 variables. Use an isolated PostgreSQL database or schema for this deployment and a separate one if you
 enable database-backed previews. For a custom host, add its hostname to `DJANGO_ALLOWED_HOSTS`.
 
-The build applies migrations, seeds the fictional Indore catalogue if it is empty and lets Vercel
-collect the static assets. The hosted operator uses the password provided through Vercel settings.
+The build applies migrations, loads the fictional India-wide catalogue and lets Vercel collect static
+assets. The hosted operator uses the password provided through Vercel settings when first created.
 Keep credentials in the hosting dashboard.
 
 ## Milestone checks

@@ -5,8 +5,15 @@ from .models import Destination, Tag
 from .services.packages import TripParams
 
 
+class DestinationChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, destination):
+        return f"{destination.name} · {destination.region}"
+
+
 class TripForm(forms.Form):
-    destination = forms.ModelChoiceField(queryset=Destination.objects.all(), empty_label=None)
+    destination = DestinationChoiceField(
+        queryset=Destination.objects.order_by("name"), empty_label="Choose a destination",
+    )
     arrival_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
     departure_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}),
                                      help_text="Same day as arrival for a day trip")

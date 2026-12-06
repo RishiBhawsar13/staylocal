@@ -1,20 +1,33 @@
 {% extends "travel/base.html" %}
 {% load travel_extras %}
-{% block title %}Explore {{ dest.name }}{% endblock %}
+{% block title %}Explore {{ dest.name|default:"India" }}{% endblock %}
 {% block content %}
 <div class="wrap page-content">
     <header class="page-intro">
-        <h1>Explore <em>{{ dest.name|default:"Indore" }}.</em></h1>
+        <h1>Explore <em>{{ dest.name|default:"India" }}.</em></h1>
         <p class="lead">Discover neighbourhood food walks, heritage tours and local outdoor experiences.</p>
     </header>
+    <form class="destination-filter" method="get" action="{% url 'explore' %}">
+        {% if theme %}<input type="hidden" name="theme" value="{{ theme }}">{% endif %}
+        <div class="field">
+            <label for="explore-destination">Destination</label>
+            <select name="destination" id="explore-destination">
+                <option value="">All destinations</option>
+                {% for destination in destinations %}
+                <option value="{{ destination.slug }}" {% if destination.pk == dest.pk %}selected{% endif %}>{{ destination.name }} · {{ destination.region }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn">Show experiences</button>
+    </form>
     <nav class="filters" aria-label="Filter experiences">
-        <a href="{% url 'explore' %}" {% if not theme %}aria-current="true"{% endif %}>All</a>
-        {% for option in themes %}<a href="?theme={{ option }}" {% if option == theme %}aria-current="true"{% endif %}>{{ option|title }}</a>{% endfor %}
+        <a href="{% url 'explore' %}{% if dest %}?destination={{ dest.slug|urlencode }}{% endif %}" {% if not theme %}aria-current="true"{% endif %}>All themes</a>
+        {% for option in themes %}<a href="?{% if dest %}destination={{ dest.slug|urlencode }}&amp;{% endif %}theme={{ option }}" {% if option == theme %}aria-current="true"{% endif %}>{{ option|title }}</a>{% endfor %}
     </nav>
     <div class="grid3 listings">
         {% for listing in listings %}
         <article class="card listing-card reveal">
-            <p class="meta">{{ listing.area }} · {{ listing.duration_minutes }} min</p>
+            <p class="meta">{{ listing.provider.destination.name }} · {{ listing.duration_minutes }} min</p>
             <h3>{{ listing.title }}</h3>
             <p>{{ listing.provider.name }}</p>
             <div class="tags">{% for tag in listing.tags.all %}<span class="tag">{{ tag.name|title }}</span>{% endfor %}</div>
@@ -22,6 +35,13 @@
         </article>
         {% empty %}<p>No experiences match this filter yet.</p>{% endfor %}
     </div>
-    <p class="page-cta"><a class="btn" href="{% url 'plan' %}">Plan my trip <span aria-hidden="true">→</span></a></p>
+    {% if listings.has_other_pages %}
+    <nav class="filters pagination" aria-label="Experience pages">
+        {% if listings.has_previous %}<a href="{% querystring page=listings.previous_page_number %}">← Previous</a>{% endif %}
+        <span class="meta">Page {{ listings.number }} of {{ listings.paginator.num_pages }}</span>
+        {% if listings.has_next %}<a href="{% querystring page=listings.next_page_number %}">Next →</a>{% endif %}
+    </nav>
+    {% endif %}
+    <p class="page-cta"><a class="btn" href="{% url 'plan' %}{% if dest %}?destination={{ dest.pk }}{% endif %}">Plan my trip <span aria-hidden="true">→</span></a></p>
 </div>
 {% endblock %}
