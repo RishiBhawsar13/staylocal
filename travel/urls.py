@@ -12,4 +12,10 @@ urlpatterns = [
     path("quotes/<int:pk>/", views.quote_detail, name="quote_detail"),
     path("operator/login/", auth.LoginView.as_view(), name="login"),
     path("operator/logout/", auth.LogoutView.as_view(), name="logout"),
+    path("operator/password/", auth.PasswordChangeView.as_view(
+        template_name="registration/operator_password_change.html",
+    ), name="password_change"),
+    path("operator/password/done/", auth.PasswordChangeDoneView.as_view(
+        template_name="registration/operator_password_changed.html",
+    ), name="password_change_done"),
 ]
