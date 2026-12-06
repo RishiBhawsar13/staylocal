@@ -1,5 +1,5 @@
 {% extends "travel/base.html" %}{% load travel_extras %}{% block title %}Packages{% endblock %}
-{% block content %}<div class="wrap"><p><a href="{% url 'plan' %}?{{ back_query }}">← Edit your request</a></p>
+{% block content %}<div class="wrap page-content"><p class="back-link"><a class="subtle-link" href="{% url 'plan' %}?{{ back_query }}">← Edit your request</a></p>
 <h1>{{ packages|length }} package{{ packages|length|pluralize }} for {{ params.travellers }} traveller{{ params.travellers|pluralize }}</h1>
 <p class="lead">{{ params.destination.name }}, {{ params.arrival|date:"j M" }}{% if params.is_day_trip %} (day trip){% else %} to {{ params.departure|date:"j M" }} ({{ params.nights }} night{{ params.nights|pluralize }}){% endif %}. Budget {{ params.budget|inr }}.</p>
 {% if not packages %}<div class="card"><h2>No package fits yet</h2><p>{{ diagnosis }}</p><p><a class="btn" href="{% url 'plan' %}?{{ back_query }}">Change my request</a></p></div>{% else %}

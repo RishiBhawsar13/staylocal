@@ -1,21 +1,41 @@
 {% load static %}<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}StayLocal{% endblock %} · StayLocal</title>
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="{% static 'travel/css/site.css' %}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a1215">
+    <title>{% block title %}StayLocal{% endblock %} · StayLocal</title>
+    <link rel="stylesheet" href="{% static 'travel/css/site.css' %}">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav"><a class="brand" href="{% url 'home' %}">StayLocal</a>
-<nav aria-label="Main"><a href="{% url 'explore' %}">Explore</a><a href="{% url 'plan' %}">Plan a Trip</a>
-{% if user.is_authenticated %}<a href="{% url 'quote_list' %}">My quotes</a>
-<a href="{% url 'password_change' %}">Change password</a>
-<form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="linkbtn">Sign out</button></form>
-{% else %}<a href="{% url 'login' %}">Operator Sign In</a>{% endif %}</nav></header>
-{% if messages %}<div class="wrap" role="status">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
-<main id="main">{% block content %}{% endblock %}</main>
-<footer class="wrap small">Demo project with fictional providers and sample prices. Availability shown is demo data and must be confirmed with each provider.</footer>
-<script src="{% static 'travel/js/site.js' %}" defer></script>{% block scripts %}{% endblock %}
-</body></html>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">✦</span>Stay<span>Local</span></a>
+            <nav class="nav-links" aria-label="Main">
+                <a href="{% url 'explore' %}" {% if request.resolver_match.url_name == 'explore' %}aria-current="page"{% endif %}>Explore</a>
+                <a href="{% url 'plan' %}" {% if request.resolver_match.url_name == 'plan' %}aria-current="page"{% endif %}>Plan a Trip</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'quote_list' %}">My quotes</a>
+                    <a href="{% url 'password_change' %}">Change password</a>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}<button class="linkbtn">Sign out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-account" href="{% url 'login' %}">Operator sign in <span class="arrow-up" aria-hidden="true">→</span></a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% if messages %}<div class="wrap messages" role="status">{% for message in messages %}<p class="msg {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    <main id="main">{% block content %}{% endblock %}</main>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">✦</span>Stay<span>Local</span></a>
+            <p>Demo listings and prices. Confirm availability with providers.</p>
+        </div>
+    </footer>
+    <script src="{% static 'travel/js/site.js' %}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

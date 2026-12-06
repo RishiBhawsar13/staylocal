@@ -1,7 +1,23 @@
 <form method="get" action="{% url 'plan' %}" class="planner" id="planner" novalidate>
-{% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
-<div class="fields">
-{% for f in form.visible_fields %}{% if f.name != "interests" %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
-{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}{% if f.errors %}<p class="err" role="alert">{{ f.errors|join:" " }}</p>{% endif %}</div>{% endif %}{% endfor %}</div>
-<fieldset class="interests"><legend>Interests</legend>{% for cb in form.interests %}<label class="chip">{{ cb.tag }}<span>{{ cb.choice_label|title }}</span></label>{% endfor %}</fieldset>
-<button class="btn" id="go">Compare packages</button><p id="loading" class="small" role="status" hidden>Finding packages…</p></form>
+    <h2>Trip details</h2>
+    {% if form.non_field_errors %}<p class="err" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+    <div class="fields">
+        {% for field in form.visible_fields %}
+            {% if field.name != "interests" %}
+                <div class="field field-{{ field.name }}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+                    {% if field.errors %}<p class="err" id="{{ field.auto_id }}_error" role="alert">{{ field.errors|join:" " }}</p>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    <fieldset class="interests">
+        <legend>What interests you? <small>Optional</small></legend>
+        <div class="chips">{% for choice in form.interests %}<label class="chip">{{ choice.tag }}<span>{{ choice.choice_label|title }}</span></label>{% endfor %}</div>
+        {% if form.interests.errors %}<p class="err" role="alert">{{ form.interests.errors|join:" " }}</p>{% endif %}
+    </fieldset>
+    <button class="btn" id="go">Compare packages <span aria-hidden="true">→</span></button>
+    <p id="loading" class="small" role="status" hidden>Finding packages…</p>
+</form>

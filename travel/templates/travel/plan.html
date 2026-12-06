@@ -1,2 +1,12 @@
-{% extends "travel/base.html" %}{% block title %}Plan a trip{% endblock %}
-{% block content %}<div class="wrap narrow"><h1>Plan your trip</h1><p class="lead">Use the same date for arrival and departure to plan a day trip.</p>{% include "travel/_form.html" %}</div>{% endblock %}
+{% extends "travel/base.html" %}
+{% block title %}Plan a trip{% endblock %}
+{% block content %}
+<div class="wrap planning-layout">
+    <header class="planning-intro">
+        <h1>Plan your<br><em>Indore trip.</em></h1>
+        <p class="lead">Choose your dates, budget and interests. StayLocal will compare trips you can tailor and turn into a quote.</p>
+        <div class="planning-graphic" aria-hidden="true"><span>✦</span></div>
+    </header>
+    {% include "travel/_form.html" %}
+</div>
+{% endblock %}

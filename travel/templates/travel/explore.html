@@ -1,9 +1,27 @@
-{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}Explore {{ dest.name }}{% endblock %}
-{% block content %}<div class="wrap"><h1>Explore {{ dest.name }}</h1><p class="lead">{{ dest.description }}</p>
-<p class="filters"><a href="{% url 'explore' %}" {% if not theme %}aria-current="true"{% endif %}>All</a>
-{% for t in themes %}<a href="?theme={{ t }}" {% if t == theme %}aria-current="true"{% endif %}>{{ t|title }}</a>{% endfor %}</p>
-<div class="grid3">{% for l in listings %}<article class="card reveal"><h3>{{ l.title }}</h3>
-<p class="meta">{{ l.area }} · {{ l.duration_minutes }} min · {{ l.price|inr }} {{ l.get_price_unit_display }}</p>
-<p>By {{ l.provider.name }}. {% for t in l.tags.all %}<span class="tag">{{ t.name }}</span>{% endfor %}</p></article>
-{% empty %}<p>No experiences match this filter yet.</p>{% endfor %}</div>
-<p><a class="btn" href="{% url 'plan' %}">Plan my trip</a></p></div>{% endblock %}
+{% extends "travel/base.html" %}
+{% load travel_extras %}
+{% block title %}Explore {{ dest.name }}{% endblock %}
+{% block content %}
+<div class="wrap page-content">
+    <header class="page-intro">
+        <h1>Explore <em>{{ dest.name|default:"Indore" }}.</em></h1>
+        <p class="lead">Discover neighbourhood food walks, heritage tours and local outdoor experiences.</p>
+    </header>
+    <nav class="filters" aria-label="Filter experiences">
+        <a href="{% url 'explore' %}" {% if not theme %}aria-current="true"{% endif %}>All</a>
+        {% for option in themes %}<a href="?theme={{ option }}" {% if option == theme %}aria-current="true"{% endif %}>{{ option|title }}</a>{% endfor %}
+    </nav>
+    <div class="grid3 listings">
+        {% for listing in listings %}
+        <article class="card listing-card reveal">
+            <p class="meta">{{ listing.area }} · {{ listing.duration_minutes }} min</p>
+            <h3>{{ listing.title }}</h3>
+            <p>{{ listing.provider.name }}</p>
+            <div class="tags">{% for tag in listing.tags.all %}<span class="tag">{{ tag.name|title }}</span>{% endfor %}</div>
+            <p class="listing-price"><strong>{{ listing.price|inr }}</strong> <span class="meta">{{ listing.get_price_unit_display }}</span></p>
+        </article>
+        {% empty %}<p>No experiences match this filter yet.</p>{% endfor %}
+    </div>
+    <p class="page-cta"><a class="btn" href="{% url 'plan' %}">Plan my trip <span aria-hidden="true">→</span></a></p>
+</div>
+{% endblock %}

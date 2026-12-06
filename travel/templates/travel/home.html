@@ -1,16 +1,74 @@
-{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}See Indore like a local{% endblock %}
+{% extends "travel/base.html" %}
+{% load static travel_extras %}
+{% block title %}See Indore like a local{% endblock %}
+{% block body_class %}home-page{% endblock %}
 {% block content %}
-<section class="hero"><div class="hero-img" role="img" aria-label="Illustrative warm gradient. Replace with a rights-cleared Indore photograph."></div>
-<div class="hero-copy"><h1 class="fade">See Indore like a local.</h1>
-<p class="fade d2">Stays, guides and rides from small local businesses, packaged to your budget.</p>
-<a class="btn fade d3" href="{% url 'plan' %}">Plan my trip</a></div>
-<form class="mini-planner wrap" method="get" action="{% url 'plan' %}"><input type="hidden" name="destination" value="{{ dest.pk }}">
-<label>Arrive<input type="date" name="arrival_date" required></label><label>Leave<input type="date" name="departure_date" required></label>
-<label>Travellers<input type="number" name="travellers" min="1" value="2" required></label>
-<label>Budget (₹)<input type="number" name="budget" min="1" value="6000" required></label><button class="btn">Find packages</button></form></section>
-<section class="wrap"><h2>Start with what you love</h2>
-<div class="grid3">{% for t in themes %}<a class="card theme reveal t-{{ t }}" href="{% url 'explore' %}?theme={{ t }}"><h3>{{ t|title }}</h3><p>Browse {{ t }} experiences in Indore</p></a>{% endfor %}</div></section>
-<section class="wrap"><h2>Featured experiences</h2>
-<div class="grid4">{% for l in featured %}<a class="card reveal" href="{% url 'explore' %}"><h3>{{ l.title }}</h3>
-<p class="meta">{{ l.area }} · {{ l.duration_minutes }} min · {{ l.price|inr }} {{ l.get_price_unit_display }}</p></a>{% endfor %}</div></section>
+<section class="hero" aria-labelledby="hero-title">
+    <img class="hero-image" src="{% static 'travel/img/indore-blue-hour.webp' %}"
+         srcset="{% static 'travel/img/indore-blue-hour-small.webp' %} 900w, {% static 'travel/img/indore-blue-hour.webp' %} 1672w"
+         sizes="100vw" alt="" width="1672" height="941" fetchpriority="high">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Indore, Madhya Pradesh</p>
+            <h1 id="hero-title">See Indore<br><em>like a local.</em></h1>
+            <p>Discover local stays, rides and experiences. Build a trip around what you love and what you want to spend.</p>
+            <div class="hero-actions">
+                <a class="btn" href="{% url 'plan' %}">Plan my trip <span class="arrow-up" aria-hidden="true">→</span></a>
+                <a class="subtle-link" href="#experiences">Explore experiences <span aria-hidden="true">↓</span></a>
+            </div>
+        </div>
+        <div class="hero-location"><span>Rajwada-inspired illustration</span><span class="compass" aria-hidden="true">✦</span></div>
+    </div>
+</section>
+
+{% if dest %}
+<div class="wrap shortcut">
+    <form class="mini-planner" method="get" action="{% url 'plan' %}" aria-label="Quick trip search">
+        <input type="hidden" name="destination" value="{{ dest.pk }}">
+        <div class="quick-destination"><span class="quick-pin" aria-hidden="true">⌖</span><div><span>Destination</span><strong>{{ dest.name }}</strong></div></div>
+        <label>Arrival<input type="date" name="arrival_date" required></label>
+        <label>Departure<input type="date" name="departure_date" required></label>
+        <label>Travellers<input type="number" name="travellers" min="1" max="30" value="2" required></label>
+        <label>Budget (₹)<input type="number" name="budget" min="1" step="0.01" value="6000" required></label>
+        <button class="btn">Find packages <span aria-hidden="true">→</span></button>
+    </form>
+</div>
+{% endif %}
+
+<section class="wrap home-section" id="experiences">
+    <div class="section-heading">
+        <h2>Design your kind of trip.</h2>
+        <a class="subtle-link" href="{% url 'explore' %}">Browse all experiences <span class="arrow-up" aria-hidden="true">→</span></a>
+    </div>
+    <div class="grid3 theme-grid">
+        <a class="theme t-food reveal" href="{% url 'explore' %}?theme=food">
+            <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
+            <span class="theme-copy"><strong>Food</strong><span>Street-food walks and Malwa kitchens</span></span>
+        </a>
+        <a class="theme t-heritage reveal" href="{% url 'explore' %}?theme=heritage">
+            <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
+            <span class="theme-copy"><strong>Heritage</strong><span>Holkar history, palaces and old-city walks</span></span>
+        </a>
+        <a class="theme t-nature reveal" href="{% url 'explore' %}?theme=nature">
+            <span class="theme-art" aria-hidden="true"></span><span class="card-arrow" aria-hidden="true"><span class="arrow-up">→</span></span>
+            <span class="theme-copy"><strong>Nature</strong><span>Lake walks, trails and greener escapes</span></span>
+        </a>
+    </div>
+</section>
+
+{% if featured %}
+<section class="wrap home-section featured">
+    <div class="section-heading"><h2>Featured experiences</h2></div>
+    <div class="grid4">
+        {% for listing in featured %}
+        <article class="card feature-card reveal">
+            <span class="meta">{{ listing.area }} · {{ listing.duration_minutes }} min</span>
+            <h3>{{ listing.title }}</h3>
+            <p><strong>{{ listing.price|inr }}</strong> <span class="meta">{{ listing.get_price_unit_display }}</span></p>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

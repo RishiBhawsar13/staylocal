@@ -38,6 +38,8 @@ def plan(request):
     if "arrival_date" not in request.GET:
         return render(request, "travel/plan.html", {"form": TripForm(initial={"destination": _destination()})})
     form = TripForm(request.GET)
+    if request.GET.get("edit") == "1":
+        return render(request, "travel/plan.html", {"form": form})
     if not form.is_valid():
         return render(request, "travel/plan.html", {"form": form})
     params = form.to_params()
@@ -46,7 +48,9 @@ def plan(request):
         q = request.GET.copy()
         q.setlist("sel", [l.key for l in p.lines])
         p.edit_query = q.urlencode()
-    ctx = {"form": form, "params": params, "packages": packages, "back_query": request.GET.urlencode(),
+    back = request.GET.copy()
+    back["edit"] = "1"
+    ctx = {"form": form, "params": params, "packages": packages, "back_query": back.urlencode(),
            "diagnosis": None if packages else diagnose(params)}
     return render(request, "travel/results.html", ctx)
 
