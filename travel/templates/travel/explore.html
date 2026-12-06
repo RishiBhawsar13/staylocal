@@ -1,0 +1,9 @@
+{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}Explore {{ dest.name }}{% endblock %}
+{% block content %}<div class="wrap"><h1>Explore {{ dest.name }}</h1><p class="lead">{{ dest.description }}</p>
+<p class="filters"><a href="{% url 'explore' %}" {% if not theme %}aria-current="true"{% endif %}>All</a>
+{% for t in themes %}<a href="?theme={{ t }}" {% if t == theme %}aria-current="true"{% endif %}>{{ t|title }}</a>{% endfor %}</p>
+<div class="grid3">{% for l in listings %}<article class="card reveal"><h3>{{ l.title }}</h3>
+<p class="meta">{{ l.area }} · {{ l.duration_minutes }} min · {{ l.price|inr }} {{ l.get_price_unit_display }}</p>
+<p>By {{ l.provider.name }}. {% for t in l.tags.all %}<span class="tag">{{ t.name }}</span>{% endfor %}</p></article>
+{% empty %}<p>No experiences match this filter yet.</p>{% endfor %}</div>
+<p><a class="btn" href="{% url 'plan' %}">Plan my trip</a></p></div>{% endblock %}

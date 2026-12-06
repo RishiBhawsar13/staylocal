@@ -1,0 +1,3 @@
+{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}My quotes{% endblock %}
+{% block content %}<div class="wrap"><h1>Quotes</h1>{% for q in quotes %}<p><a href="{% url 'quote_detail' q.pk %}">{{ q.reference }}</a> · {{ q.total|inr }} · {{ q.get_status_display }} · {{ q.created_at|date:"j M Y" }}</p>
+{% empty %}<p>No saved quotes yet. <a href="{% url 'plan' %}">Plan a trip</a> and save one.</p>{% endfor %}</div>{% endblock %}

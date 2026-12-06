@@ -1,0 +1,9 @@
+{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}Quote {{ quote.reference }}{% endblock %}
+{% block content %}<article class="wrap quote"><h1>Quote {{ quote.reference }}</h1>
+<p>Created {{ quote.created_at|date:"j M Y" }} · Status: <strong>{{ quote.get_status_display }}</strong></p>
+<p>{{ req.destination.name }} · {{ req.arrival_date|date:"j M Y" }}{% if nights %} to {{ req.departure_date|date:"j M Y" }} ({{ nights }} night{{ nights|pluralize }}){% else %} (day trip){% endif %} · {{ req.travellers }} traveller{{ req.travellers|pluralize }} · budget {{ req.budget|inr }}</p>
+<div class="scroll"><table class="compare"><thead><tr><th>Date</th><th>Service</th><th>Provider</th><th>Rate</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+{% for i in quote.items.all %}<tr><td>{{ i.date|date:"j M" }}{% if i.start_time %}<br>{{ i.start_time|time:"H:i" }}–{{ i.end_time|time:"H:i" }}{% endif %}</td><td>{{ i.service_name }}</td><td>{{ i.provider_name }}</td><td>{{ i.unit_rate|inr }}</td><td>{{ i.quantity }}</td><td>{{ i.line_total|inr }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><th colspan="5" scope="row">Total</th><td>{{ quote.total|inr }}</td></tr></tfoot></table></div>
+<p class="small">Provider availability requires confirmation. Prices are the sample rates captured when this quote was saved.</p>
+<p class="noprint"><button class="btn" onclick="window.print()">Print or save as PDF</button> <a href="{% url 'quote_list' %}">All quotes</a></p></article>{% endblock %}

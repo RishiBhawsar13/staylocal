@@ -1,0 +1,12 @@
+{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}Packages{% endblock %}
+{% block content %}<div class="wrap"><p><a href="{% url 'plan' %}?{{ back_query }}">← Edit your request</a></p>
+<h1>{{ packages|length }} package{{ packages|length|pluralize }} for {{ params.travellers }} traveller{{ params.travellers|pluralize }}</h1>
+<p class="lead">{{ params.destination.name }}, {{ params.arrival|date:"j M" }}{% if params.is_day_trip %} (day trip){% else %} to {{ params.departure|date:"j M" }} ({{ params.nights }} night{{ params.nights|pluralize }}){% endif %}. Budget {{ params.budget|inr }}.</p>
+{% if not packages %}<div class="card"><h2>No package fits yet</h2><p>{{ diagnosis }}</p><p><a class="btn" href="{% url 'plan' %}?{{ back_query }}">Change my request</a></p></div>{% else %}
+<div class="scroll"><table class="compare"><caption>Compare packages</caption><thead><tr><th>Package</th><th>Total</th><th>Left in budget</th><th>Preference match</th></tr></thead><tbody>
+{% for p in packages %}<tr><th scope="row">Option {{ forloop.counter }}</th><td>{{ p.evaluation.total|inr }}</td><td>{{ p.evaluation.remaining|inr }}</td><td>{% if p.match_pct %}{{ p.match_pct }}%{% else %}n/a{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid3">{% for p in packages %}<article class="card reveal"><h2>Option {{ forloop.counter }}</h2>
+<p class="price">{{ p.evaluation.total|inr }} <small>{{ p.evaluation.remaining|inr }} left</small></p>
+<ul class="why">{% for n in p.explanation %}<li>{{ n }}</li>{% endfor %}</ul>
+<ul class="items">{% for l in p.lines %}<li><strong>{{ l.listing.title }}</strong><br>{{ l.listing.provider.name }} · {{ l.date|date:"j M" }}{% if l.start %}, {{ l.start|time:"H:i" }}{% endif %} · {{ l.line_total|inr }}</li>{% endfor %}</ul>
+<a class="btn" href="{% url 'package_edit' %}?{{ p.edit_query }}">Edit and quote</a></article>{% endfor %}</div>{% endif %}</div>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "travel/base.html" %}{% load travel_extras static %}{% block title %}Edit package{% endblock %}
+{% block content %}<form method="post" id="editor" class="wrap editor" data-url="{% url 'recalculate' %}">{% csrf_token %}
+{% for n, v in hidden %}<input type="hidden" name="{{ n }}" value="{{ v }}">{% endfor %}
+<section><h1>Edit package</h1><p class="lead">{{ params.travellers }} traveller{{ params.travellers|pluralize }} · budget {{ params.budget|inr }}. Swap a service and the server recalculates.</p>
+{% for num, day, lines in timeline %}<h2>Day {{ num }} · {{ day|date:"D j M" }}</h2><ol class="timeline">
+{% for l in lines %}<li class="row" data-key="{{ l.key }}"><label>{{ l.listing.get_category_display }}<select name="sel">
+{% for k, label in l.choices %}<option value="{{ k }}" {% if k == l.key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<p class="meta"><span class="when">{{ l.date|date:"j M" }}{% if l.start %}, {{ l.start|time:"H:i" }}–{{ l.end|time:"H:i" }}{% endif %}</span> · qty <span class="qty">{{ l.quantity }}</span> · <strong class="lt">{{ l.line_total|inr }}</strong></p></li>{% endfor %}</ol>{% endfor %}</section>
+<aside class="summary" aria-label="Price summary"><h2>Price summary</h2>
+<p>Total <strong id="total">{{ ev.total|inr }}</strong></p><p>Budget left <strong id="remaining">{{ ev.remaining|inr }}</strong></p>
+<div id="issues" role="alert" aria-live="assertive">{% for i in ev.issues %}<p class="err">{{ i }}</p>{% endfor %}</div>
+<p id="status" class="sr" role="status" aria-live="polite"></p>
+<button class="btn" id="save" {% if not ev.valid %}disabled{% endif %}>Save quote</button>
+<p class="small">Saving is blocked while any issue is shown. The server re-checks everything on save.</p></aside></form>{% endblock %}
+{% block scripts %}<script src="{% static 'travel/js/editor.js' %}" defer></script>{% endblock %}

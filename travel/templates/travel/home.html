@@ -1,0 +1,16 @@
+{% extends "travel/base.html" %}{% load travel_extras %}{% block title %}See Indore like a local{% endblock %}
+{% block content %}
+<section class="hero"><div class="hero-img" role="img" aria-label="Illustrative warm gradient. Replace with a rights-cleared Indore photograph."></div>
+<div class="hero-copy"><h1 class="fade">See Indore like a local.</h1>
+<p class="fade d2">Stays, guides and rides from small local businesses, packaged to your budget.</p>
+<a class="btn fade d3" href="{% url 'plan' %}">Plan my trip</a></div>
+<form class="mini-planner wrap" method="get" action="{% url 'plan' %}"><input type="hidden" name="destination" value="{{ dest.pk }}">
+<label>Arrive<input type="date" name="arrival_date" required></label><label>Leave<input type="date" name="departure_date" required></label>
+<label>Travellers<input type="number" name="travellers" min="1" value="2" required></label>
+<label>Budget (₹)<input type="number" name="budget" min="1" value="6000" required></label><button class="btn">Find packages</button></form></section>
+<section class="wrap"><h2>Start with what you love</h2>
+<div class="grid3">{% for t in themes %}<a class="card theme reveal t-{{ t }}" href="{% url 'explore' %}?theme={{ t }}"><h3>{{ t|title }}</h3><p>Browse {{ t }} experiences in Indore</p></a>{% endfor %}</div></section>
+<section class="wrap"><h2>Featured experiences</h2>
+<div class="grid4">{% for l in featured %}<a class="card reveal" href="{% url 'explore' %}"><h3>{{ l.title }}</h3>
+<p class="meta">{{ l.area }} · {{ l.duration_minutes }} min · {{ l.price|inr }} {{ l.get_price_unit_display }}</p></a>{% endfor %}</div></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "travel/base.html" %}{% block title %}Operator sign in{% endblock %}
+{% block content %}<div class="wrap narrow"><h1>Operator sign in</h1><form method="post" class="planner">{% csrf_token %}
+{% if form.errors %}<p class="err" role="alert">Username or password is not correct.</p>{% endif %}
+<div class="field"><label for="id_username">Username</label>{{ form.username }}</div><div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+<input type="hidden" name="next" value="{{ next }}"><button class="btn">Sign in</button></form></div>{% endblock %}

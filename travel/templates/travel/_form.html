@@ -1,0 +1,7 @@
+<form method="get" action="{% url 'plan' %}" class="planner" id="planner" novalidate>
+{% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+<div class="fields">
+{% for f in form.visible_fields %}{% if f.name != "interests" %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}{% if f.errors %}<p class="err" role="alert">{{ f.errors|join:" " }}</p>{% endif %}</div>{% endif %}{% endfor %}</div>
+<fieldset class="interests"><legend>Interests</legend>{% for cb in form.interests %}<label class="chip">{{ cb.tag }}<span>{{ cb.choice_label|title }}</span></label>{% endfor %}</fieldset>
+<button class="btn" id="go">Compare packages</button><p id="loading" class="small" role="status" hidden>Finding packages…</p></form>
