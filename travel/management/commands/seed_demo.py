@@ -4,6 +4,7 @@ from datetime import time, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import Group, Permission, User
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -113,6 +114,11 @@ class Command(BaseCommand):
         group.permissions.set(Permission.objects.filter(codename__in=["add_quote", "view_quote", "change_quote"]))
         op, created = User.objects.get_or_create(username="operator")
         if created:
-            op.set_password(os.environ.get("DEMO_OPERATOR_PASSWORD", "operator-demo-123")); op.save()
+            password = os.environ.get("DEMO_OPERATOR_PASSWORD")
+            if settings.ON_VERCEL and not password:
+                op.set_unusable_password()
+            else:
+                op.set_password(password or "operator-demo-123")
+            op.save()
         op.groups.add(group)
         self.stdout.write(self.style.SUCCESS(f"Loaded {len(listings)} listings, {len(slots)} availability slots. Operator login: operator"))

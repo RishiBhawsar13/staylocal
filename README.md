@@ -110,10 +110,16 @@ On macOS or Linux use
 Open `http://192.168.1.20:8000/` in Chrome on Android, using the same address you entered above.
 Stop the network demo with Ctrl+C when you finish.
 
-## Hosted deployment (outline)
-Use PostgreSQL if usage grows (change `DATABASES`), set `DJANGO_DEBUG=0`, a real `DJANGO_SECRET_KEY`, and
-`DJANGO_ALLOWED_HOSTS`; serve over HTTPS; run `collectstatic` and serve with WhiteNoise or your host's static
-files; run with gunicorn. Keep secrets in the host's environment settings, never in git.
+## Vercel deployment
+
+Vercel uses Python 3.14 and Django's WSGI entry point. The Windows launcher explicitly uses Python 3.15.
+Set `DATABASE_URL`, `DJANGO_SECRET_KEY` and `DEMO_OPERATOR_PASSWORD` as sensitive production environment
+variables. Use an isolated PostgreSQL database or schema for this deployment and a separate one if you
+enable database-backed previews. For a custom host, add its hostname to `DJANGO_ALLOWED_HOSTS`.
+
+The build applies migrations, seeds the fictional Indore catalogue if it is empty and lets Vercel
+collect the static assets. The hosted operator uses the password provided through Vercel settings.
+Keep credentials in the hosting dashboard.
 
 ## Milestone checks
 1. Models/auth/seed: `migrate`, `seed_demo`, sign in at `/operator/login/`, browse `/admin/`.

@@ -1,3 +1,4 @@
 Django==6.1.4
 scikit-learn==1.9.1
 tzdata
+psycopg[binary]>=3.3,<4
